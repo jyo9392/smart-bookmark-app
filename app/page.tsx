@@ -1,48 +1,50 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 export default function Home() {
   const [url, setUrl] = useState("");
   const [bookmarks, setBookmarks] = useState<string[]>([]);
 
+  // Load bookmarks from browser storage when app starts
+  useEffect(() => {
+    const saved = localStorage.getItem("bookmarks");
+    if (saved) setBookmarks(JSON.parse(saved));
+  }, []);
+
+  // Save bookmarks to browser storage whenever they change
+  useEffect(() => {
+    localStorage.setItem("bookmarks", JSON.stringify(bookmarks));
+  }, [bookmarks]);
+
   const addBookmark = () => {
-    if (url.trim() !== "") {
+    if (url) {
       setBookmarks([...bookmarks, url]);
       setUrl("");
     }
   };
 
   const deleteBookmark = (index: number) => {
-    const updated = bookmarks.filter((_, i) => i !== index);
-    setBookmarks(updated);
+    const newBookmarks = bookmarks.filter((_, i) => i !== index);
+    setBookmarks(newBookmarks);
   };
 
   return (
-    <div style={{ padding: "40px", fontFamily: "Arial" }}>
-      <h1>Smart Bookmark App</h1>
-
+    <div style={{ padding: "20px" }}>
+      <h1>Smart Bookmark App 🚀</h1>
       <input
         type="text"
         placeholder="Enter website URL"
         value={url}
         onChange={(e) => setUrl(e.target.value)}
-        style={{ padding: "10px", width: "300px", marginRight: "10px" }}
+        style={{ marginRight: "10px", padding: "5px", width: "300px" }}
       />
-
-      <button onClick={addBookmark} style={{ padding: "10px" }}>
-        Add
-      </button>
+      <button onClick={addBookmark}>Add</button>
 
       <ul style={{ marginTop: "20px" }}>
-        {bookmarks.map((bookmark, index) => (
-          <li key={index}>
-            <a href={bookmark} target="_blank">{bookmark}</a>
-            <button
-              onClick={() => deleteBookmark(index)}
-              style={{ marginLeft: "10px" }}
-            >
-              Delete
-            </button>
+        {bookmarks.map((b, i) => (
+          <li key={i} style={{ marginBottom: "10px" }}>
+            <a href={b} target="_blank" rel="noopener noreferrer">{b}</a>
+            <button onClick={() => deleteBookmark(i)} style={{ marginLeft: "10px" }}>Delete</button>
           </li>
         ))}
       </ul>
